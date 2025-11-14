@@ -1,0 +1,13 @@
+.horizontal-tabs .mud-tabs-panels {
+    height: calc(100vh - 52px);
+}
+.horizontal-tabs .mud-tabs-panels .mud-tab-panel {
+
+}
+.mud-tabs.mud-tabs-vertical {
+
+}
+.mud-tabs-vertical .mud-tabs-tabbar-inner {
+    height: 100%;
+    max-height: calc(100vh - 54px);
+}

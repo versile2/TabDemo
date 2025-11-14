@@ -1,0 +1,85 @@
+﻿
+<MudTabs @bind-ActivePanelIndex="@_index" 
+         Border Outlined PanelClass="px-2 py-2"
+         ApplyEffectsToContainer Position="Position.Left"
+         EnableDragAndDrop Class="vertical-tab">
+    <Header>
+        <MudButtonGroup>
+            <MudTooltip Text="Prepend a tab">
+                <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" OnClick="@(() => AddTabCallback(false))" />
+            </MudTooltip>
+            <MudTooltip Text="Append a tab">
+                <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" OnClick="@(() => AddTabCallback(true))" />
+            </MudTooltip>
+        </MudButtonGroup>
+    </Header>
+    <TabPanelHeader>
+        <MudIconButton Class="ml-2 pa-1" Color="Color.Error" Icon="@Icons.Material.Filled.Remove" OnClick="(_) => RemoveTab(context)" />
+    </TabPanelHeader>
+    <ChildContent>
+        @foreach (var panel in _workSpaceTabs)
+        {
+            <MudTabPanel Text="@panel.Name" ID="@panel.Id">
+                <div class="overflow-y-auto">
+                    @panel.Content
+                </div>
+            </MudTabPanel>
+        }
+    </ChildContent>
+</MudTabs>
+
+
+@code {
+    private int _index;
+    private int _dynamicTabId;
+
+    private List<WorkSpaceTab> _workSpaceTabs = [];
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _workSpaceTabs.Add(new WorkSpaceTab
+        {
+            Id = Guid.NewGuid(),
+            Name = "Tab A",
+            Content = "Tab A Content"
+        });
+        _workSpaceTabs.Add(new WorkSpaceTab
+        {
+            Id = Guid.NewGuid(),
+            Name = "Tab B",
+            Content = "Tab B Content"
+        });
+        _workSpaceTabs.Add(new WorkSpaceTab
+        {
+            Id = Guid.NewGuid(),
+            Name = "Tab C",
+            Content = "Tab C Content"
+        });
+    }
+
+    private void AddTabCallback(bool append)
+    {
+        _dynamicTabId++;
+        var tabView = new WorkSpaceTab { Name = $"Dynamic {_dynamicTabId}", Content = $"({_dynamicTabId}) - A new tab", Id = Guid.NewGuid() };
+
+        if (append == true)
+        {
+            _workSpaceTabs.Add(tabView);
+            _index = _workSpaceTabs.Count - 1;
+        }
+        else
+        {
+            _workSpaceTabs.Insert(0, tabView);
+            _index = 0;
+        }
+        StateHasChanged();
+    }
+
+    private void RemoveTab(MudTabPanel panel)
+    {
+        var tab = _workSpaceTabs.FirstOrDefault(x => x.Id == (Guid)panel.ID!);
+        if (tab != null)
+            _workSpaceTabs.Remove(tab);
+    }
+}

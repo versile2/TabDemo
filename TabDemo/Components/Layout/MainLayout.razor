@@ -1,0 +1,40 @@
+﻿@inherits LayoutComponentBase
+@inject UserPrefService UserPrefService
+@inject IJSRuntime jsRuntime
+
+<MudThemeProvider Theme="@CustomTheme.SilverTheme" IsDarkMode="@UserPrefService.IsDarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudRTLProvider RightToLeft="@UserPrefService.IsRTL">
+    <MudLayout>
+        <!-- Top AppBar -->
+        <!-- Drawer -->
+        <MudMainContent Class="mt-0 pa-0">
+            @Body
+        </MudMainContent>
+        <!-- Bottom AppBar -->
+    </MudLayout>
+</MudRTLProvider>
+
+@code {
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        UserPrefService.PropertyChanged += (s, e) => StateHasChanged(); 
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await UserPrefService.Init(jsRuntime);
+        }
+    }
+
+    public void Dispose()
+    {
+        UserPrefService.PropertyChanged -= (s, e) => StateHasChanged();
+    }
+}

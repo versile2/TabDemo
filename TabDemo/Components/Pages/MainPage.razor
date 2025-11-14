@@ -1,0 +1,103 @@
+﻿@page "/"
+@inject UserPrefService UserPrefService
+
+<PageTitle>Tab Nest</PageTitle>
+
+<MudTabs @bind-ActivePanelIndex="@_index" Border Outlined
+         Class="horizontal-tabs" PanelClass=""
+         ApplyEffectsToContainer KeepPanelsAlive>
+    <Header>
+        <MudButtonGroup Class="align-center" Variant="Variant.Filled" DropShadow="false">
+            <MudTooltip Text="Prepend a tab">
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" OnClick="@(() => AddTabCallback(false))" Variant="Variant.Text" />
+            </MudTooltip>
+            <MudTooltip Text="Append a tab">
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" OnClick="@(() => AddTabCallback(true))" Variant="Variant.Text" />
+            </MudTooltip>
+        </MudButtonGroup>
+        <MudIconButton Icon="@(DarkLightModeButtonIcon)" Color="Color.Inherit" OnClick="@(() => UserPrefService.IsDarkMode = !UserPrefService.IsDarkMode)" />
+        <MudIconButton Icon="@Icons.Material.Filled.FormatTextdirectionRToL" Color="Color.Inherit" OnClick="@(() => UserPrefService.IsRTL = !UserPrefService.IsRTL)" />
+    </Header>
+    <TabPanelHeader>
+        <MudTooltip Text="only dynamic tabs can be closed">
+            <MudIconButton Class="ml-2 pa-1" Color="Color.Error" Icon="@Icons.Material.Filled.Remove" OnClick="(_) => RemoveTab(context)" />
+        </MudTooltip>
+    </TabPanelHeader>
+    <ChildContent>
+        @foreach (var panel in _workSpaceTabs)
+        {
+            <MudTabPanel ID="@panel.Id" Text="@panel.Name" Class="main-panel">
+                <WorkspaceItemsTabManager />
+            </MudTabPanel>
+        }
+    </ChildContent>
+</MudTabs>
+
+
+
+
+@code {
+    private int _index;
+    private int _dynamicTabId;
+    private List<WorkSpaceTab> _workSpaceTabs = [];
+
+    public string DarkLightModeButtonIcon => UserPrefService.IsDarkMode switch
+    {
+        true => Icons.Material.Outlined.DarkMode,
+        _ => Icons.Material.Rounded.LightMode,
+    };
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        UserPrefService.PropertyChanged += (s, e) => StateHasChanged();
+        _workSpaceTabs.Add(new WorkSpaceTab
+        {
+            Id = Guid.NewGuid(),
+            Name = "Tab A",
+            Content = "Tab A Content"
+        });
+        _workSpaceTabs.Add(new WorkSpaceTab
+        {
+            Id = Guid.NewGuid(),
+            Name = "Tab B",
+            Content = "Tab B Content"
+        });
+        _workSpaceTabs.Add(new WorkSpaceTab
+        {
+            Id = Guid.NewGuid(),
+            Name = "Tab C",
+            Content = "Tab C Content"
+        });
+    }
+
+    private void AddTabCallback(bool append)
+    {
+        _dynamicTabId++;
+        var tabView = new WorkSpaceTab { Name = $"Dynamic {_dynamicTabId}", Content = $"({_dynamicTabId}) - A new tab", Id = Guid.NewGuid() };
+
+        if (append == true)
+        {
+            _workSpaceTabs.Add(tabView);
+            _index = _workSpaceTabs.Count - 1;
+        }
+        else
+        {
+            _workSpaceTabs.Insert(0, tabView);
+            _index = 0;
+        }
+        StateHasChanged();
+    }
+
+    private void RemoveTab(MudTabPanel panel)
+    {
+        var tab = _workSpaceTabs.FirstOrDefault(x => x.Id == (Guid)panel.ID!);
+        if (tab != null)
+            _workSpaceTabs.Remove(tab);
+    }
+
+    public void Dispose()
+    {
+        UserPrefService.PropertyChanged -= (s, e) => StateHasChanged();
+    }
+}
