@@ -1,0 +1,103 @@
+@page "/mudtry"
+
+<div class="d-flex flex-column h-100">
+    <!-- Scrollable list container -->
+    <div class="flex-grow-1 overflow-y-auto">
+        <MudDropContainer T="EnumerationItem"
+                          Items="Items"   
+                          ItemDisabled="@(item => true)"
+                          ItemsSelector="@((item, zone) => true)"
+                          ApplyDropClassesOnDragStarted
+                          Class="d-flex flex-column"
+                          @ref="_dropContainer"
+                          CanDropClass="rounded">
+            <ChildContent>
+            <!-- Define the drop zone with reordering enabled -->
+                <MudDropZone T="EnumerationItem"
+                                AllowReorder
+                                Identifier="ListZone"
+                                Class="flex-grow-1" />
+            </ChildContent>
+            <ItemRenderer>
+                <MudPaper Class="pa-2 my-1">
+                    <MudStack Row AlignItems="AlignItems.Center">
+                        <!-- Drag handle icon -->
+                        <MudIcon Icon="@Icons.Material.Filled.DragIndicator" draggable="true" @ondragstart="@(() => StartDrag(context))" />
+                        <!-- Editable text field for the item -->
+                        <MudTextField @bind-Value="context.Value"
+                                      Variant="Variant.Text"                                      
+                                      FullWidth />
+
+                        <!-- Delete button -->
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" 
+                                       OnClick="@(() => DeleteItem(context))" />
+                    </MudStack>
+                </MudPaper>
+            </ItemRenderer>
+        </MudDropContainer>
+    </div>
+
+    <!-- Always visible Add button -->
+    <MudButton Variant="Variant.Outlined"
+               StartIcon="@Icons.Material.Filled.Add"
+               OnClick="AddItem"
+               Class="mt-2">
+        ADD
+    </MudButton>
+</div>
+
+@code {
+    private bool _isDragging;
+    // Simple model for an item
+    public class EnumerationItem
+    {
+        public string Value { get; set; } = string.Empty;
+    }
+
+    private MudDropContainer<EnumerationItem> _dropContainer = new();
+
+    // Pre-filled with 3 items
+    private List<EnumerationItem> Items = new()
+    {
+        new EnumerationItem { Value = "Item 1" },
+        new EnumerationItem { Value = "Item 2" },
+        new EnumerationItem { Value = "Item 3" }
+    };
+
+
+    private void StartDrag(EnumerationItem item)
+    {
+        _isDragging = true;
+        _dropContainer.StartTransaction(item, "ListZone", Items.IndexOf(item), OnDroppedSucceeded, OnDroppedCanceled);
+    }
+
+    private Task OnDroppedSucceeded()
+    {
+        _isDragging = false;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private Task OnDroppedCanceled()
+    {
+        _isDragging = false;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private void AddItem()
+    {
+        Items.Add(new EnumerationItem { Value = $"Item {Items.Count + 1}" });
+        _dropContainer.Refresh();
+    }
+
+    private void DeleteItem(EnumerationItem item)
+    {
+        Items.Remove(item);
+        _dropContainer.Refresh();
+    }
+    private void ItemDisabledFunc()
+    {
+        throw new NotImplementedException();
+    }
+}
