@@ -25,7 +25,7 @@
     </TabPanelHeader>
     <ChildContent>
         <MudTabPanel Text="Theme Settings" Class="theme-panel">
-            Drawer ZIndex: @(MudThemeControl?.Theme?.ZIndex.Drawer ?? 0) (this should be 1111 as a custom value)
+            Drawer ZIndex: @(mudThemeControl?.Theme?.ZIndex.Drawer ?? 0) (this should be 1111 as a custom value)
         </MudTabPanel>
         @foreach (var panel in _workSpaceTabs)
         {
@@ -38,7 +38,7 @@
 
 @code {
     [CascadingParameter(Name = "MudThemeControl")]
-    private MudThemeProvider? MudThemeControl { get; set; }
+    private MudThemeProvider? mudThemeControl { get; set; }
 
     private int _index;
     private int _dynamicTabId;
