@@ -1,4 +1,4 @@
-﻿using MudBlazor;
+using MudBlazor;
 
 namespace TabDemo
 {
@@ -253,7 +253,7 @@ namespace TabDemo
             {
                 AppBar = 1100,
                 Dialog = 1400,
-                Drawer = 1100,
+                Drawer = 1111,
                 Popover = 1200,
                 Snackbar = 1500,
                 Tooltip = 1600,

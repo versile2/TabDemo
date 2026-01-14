@@ -1,8 +1,8 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 @inject UserPrefService UserPrefService
 @inject IJSRuntime jsRuntime
 
-<MudThemeProvider Theme="@CustomTheme.SilverTheme" IsDarkMode="@UserPrefService.IsDarkMode" />
+<MudThemeProvider @ref="MudThemeControl" Theme="@CustomTheme.SilverTheme" IsDarkMode="@UserPrefService.IsDarkMode" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
@@ -12,13 +12,17 @@
         <!-- Top AppBar -->
         <!-- Drawer -->
         <MudMainContent Class="mt-0 pa-0">
-            @Body
+            <CascadingValue IsFixed="true" Name="MudThemeControl" Value="@MudThemeControl">
+                @Body
+            </CascadingValue>>            
         </MudMainContent>
         <!-- Bottom AppBar -->
     </MudLayout>
 </MudRTLProvider>
 
 @code {
+    private MudThemeProvider? MudThemeControl;
+
     protected override void OnInitialized()
     {
         base.OnInitialized();
